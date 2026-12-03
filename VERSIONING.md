@@ -15,7 +15,7 @@ We use semantic-style product versions for the desktop workbench.
 
 ## Current version
 
-Current product version should be treated as `v0.7.5-dev`.
+Current product version should be treated as `v0.7.6-dev`.
 
 Reasoning:
 
@@ -35,7 +35,7 @@ Reasoning:
 - Dynamic joint panel rebuilt from parsed URDF data
 - v0.6.7 is implemented as a verified URDF mesh viewport slice.
 - v0.6.8-v0.7.0 production paths are now in place: pose tween timer, viewport reset/preset/wireframe/screenshot APIs, CAD sample preview mesh bridge, cone/capsule primitive support, same-scene CAD+Robot rendering, tree/detail/viewport selection sync, undo/redo viewport refresh, viewport state persistence, and screenshot export command path.
-- All 103 tests pass, with a PySide6 offscreen MainWindow smoke test verified in the project `.venv`.
+- Current regression suite tracks 113 tests, including v0.7.6 hot-path coverage for URDF part mesh caching and geometry-stable viewport buffer reuse.
 
 ## v0.5.x overall goals
 
@@ -470,6 +470,13 @@ Each sub-version targets one thin vertical slice and must keep the app launchabl
 - Qt widget lifecycle: verify no leaked QObjects after 100+ viewport toggle cycles
 - Memory baseline measurement: <200MB private bytes with a loaded URDF + CAD scene
 - `QTimer` interval tuning: 16ms default, adaptive to actual frame time
+
+**v0.7.6 performance foundation active (2026-06-11):**
+- `MeshViewportBackend` now caches extracted URDF per-part `MeshData` slices, avoiding repeated vertex/index/edge copies in every FK-driven frame.
+- `Mesh3DWidget` now records a geometry signature for visible display records and reuses flat VBO geometry when only transforms, color, or opacity metadata changes.
+- Picker proxy refresh remains transform-aware, but GPU buffer uploads are no longer marked dirty for transform-only updates.
+- Regression coverage was added for URDF part mesh cache reuse and geometry-stable viewport buffer reuse.
+- Remaining v0.7.6 work: real 50K-triangle frame profiling, BVH acceleration for large-scene picking, 100+ viewport toggle QObject leak checks, private-bytes baseline, and adaptive timer tuning.
 
 ### 🧪 v0.7.7 — Test coverage expansion
 

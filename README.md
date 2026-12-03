@@ -5,17 +5,26 @@
 <img src="https://img.shields.io/badge/OpenGL-2.1%2FES-5586A4?style=for-the-badge&logo=opengl&logoColor=white" alt="OpenGL 2.1/ES">
 <img src="https://img.shields.io/badge/Platform-Windows%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 11">
 <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License: MIT">
-<img src="https://img.shields.io/badge/Tests-95%20passed-4ADE80?style=for-the-badge" alt="Tests: 95 passed">
-<img src="https://img.shields.io/badge/Version-v0.7.5--dev-9B59B6?style=for-the-badge" alt="Version v0.7.5-dev">
+<img src="https://img.shields.io/badge/Tests-113%20passed-4ADE80?style=for-the-badge" alt="Tests: 113 passed">
+<img src="https://img.shields.io/badge/Version-v0.7.6--dev-9B59B6?style=for-the-badge" alt="Version v0.7.6-dev">
 
 <br>
 <br>
 
-# 🤖 Robot URDF Studio
+# 📐 Board 3D Studio
 
-**Industrial Engineering Workbench for Robot Modelling, CAD Scripting, and Device Tooling**
+**Desktop workbench for embedded-board 3D assets — CAD scripting, mesh preprocessing, and multi-format export**
 
-A Windows 11 desktop application that unifies CAD generation, URDF-based robot visualisation, and embedded-device operator workflows into a single professional workspace.
+A Windows 11 desktop application that turns parametric CAD scripts into **board-level 3D assets**: model a development board and its peripherals, attach the mesh, export URDF / STL / STEP / GLB, and inspect the result in a live viewport. Built for embedded developers who need a physical layout they can actually look at — not a full CAD suite.
+
+> **适用范围与边界（自 v0.8 起）**
+>
+> 本项目**不是通用 CAD**：不做特征建模、约束求解、装配约束——那些交给 Fusion 360 / Onshape / FreeCAD。
+>
+> 它专注一段空白：**参数化脚本 → 网格预处理 → 板级 3D 资产 → 多格式导出 + 就绪度校验**。
+>
+> 机器人 URDF（`models/delta_bot.urdf`、`models/simple_arm.urdf`）**保留为测试夹具与格式示例**，
+> 不再扩展关节控制 / FK / 运动学功能——**没有真机就没有参数校验闭环**，写了也无从验证。
 
 </div>
 

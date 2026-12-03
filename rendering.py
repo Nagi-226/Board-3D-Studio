@@ -309,6 +309,9 @@ class Mesh3DWidget(QOpenGLWidget):
         self._buffers_dirty = False
         self._display_records: list[DisplayRecord] = []
         self._part_draw_infos: list[dict] = []
+        self._part_geometry_signature: tuple | None = None
+        self._part_picker_specs: list[tuple[str, str, int, int, int, int, list[float] | None]] = []
+        self._merged_normals: np.ndarray | None = None
         self._picker = MeshPicker()
         self._hover_pick: PickResult | None = None
         self._selected_pick: PickResult | None = None
@@ -429,12 +432,30 @@ class Mesh3DWidget(QOpenGLWidget):
         Combines all mesh data into unified VBOs for a single upload,
         then tracks per-part draw ranges and model matrices.
         """
-        self._part_draw_infos = []
         records_with_mesh = [
             r for r in self._display_records
             if r.visible and r.mesh_data is not None and r.opacity > 0.0
         ]
+        signature = self._part_geometry_signature_for(records_with_mesh)
+        if (
+            signature == self._part_geometry_signature
+            and self._vertices is not None
+            and self._faces is not None
+            and self._merged_normals is not None
+        ):
+            self._refresh_part_draw_infos(records_with_mesh)
+            self._install_picker_mesh(
+                self._vertices,
+                self._faces,
+                self._merged_normals,
+                self._part_picker_specs,
+            )
+            return
+
+        self._part_draw_infos = []
+        self._part_picker_specs = []
         if not records_with_mesh:
+            self._part_geometry_signature = None
             return
 
         all_verts = []
@@ -493,11 +514,64 @@ class Mesh3DWidget(QOpenGLWidget):
         self._draw_count = merged_faces.size
         self._vertices = merged_verts
         self._faces = merged_faces
+        self._merged_normals = merged_normals
         self._mesh_loaded = True
         self._buffers_dirty = True
+        self._part_geometry_signature = signature
+        self._part_picker_specs = merge_parts
         self._install_picker_mesh(merged_verts, merged_faces, merged_normals, merge_parts)
 
         self._update_scene_bounds(merged_verts)
+
+    @staticmethod
+    def _part_geometry_signature_for(records: list[DisplayRecord]) -> tuple:
+        signature = []
+        for rec in records:
+            md = rec.mesh_data
+            vertices = getattr(md, "vertices", None)
+            indices = getattr(md, "indices", None)
+            signature.append((
+                rec.part_id,
+                id(md),
+                id(vertices),
+                id(indices),
+                getattr(vertices, "shape", None),
+                getattr(indices, "shape", None),
+            ))
+        return tuple(signature)
+
+    def _refresh_part_draw_infos(self, records_with_mesh: list[DisplayRecord]) -> None:
+        self._part_draw_infos = []
+        self._part_picker_specs = []
+        vertex_offset = 0
+        merge_vertex_offset = 0
+        merge_triangle_offset = 0
+        for i, rec in enumerate(records_with_mesh):
+            md = rec.mesh_data
+            if md is None or not hasattr(md, 'vertices'):
+                continue
+            self._part_draw_infos.append({
+                "part_index": i,
+                "part_id": rec.part_id,
+                "link_name": rec.link_name,
+                "color_override": rec.color_override,
+                "opacity": max(0.0, min(1.0, rec.opacity)),
+                "vertex_start": vertex_offset,
+                "vertex_count": md.indices.size,
+                "world_transform": rec.world_transform,
+            })
+            self._part_picker_specs.append((
+                rec.part_id,
+                rec.link_name or rec.part_id,
+                merge_vertex_offset,
+                len(md.vertices),
+                merge_triangle_offset,
+                len(md.indices),
+                rec.world_transform,
+            ))
+            vertex_offset += md.indices.size
+            merge_vertex_offset += len(md.vertices)
+            merge_triangle_offset += len(md.indices)
 
     def _update_scene_bounds(self, vertices: np.ndarray) -> None:
         """Track scene bounds without resetting a user-adjusted camera."""
@@ -807,8 +881,8 @@ class Mesh3DWidget(QOpenGLWidget):
 
         ndc_x = (2.0 * x) / max(self.width(), 1) - 1.0
         ndc_y = 1.0 - (2.0 * y) / max(self.height(), 1)
-        near = inv * QVector4D(ndc_x, ndc_y, -1.0, 1.0)
-        far = inv * QVector4D(ndc_x, ndc_y, 1.0, 1.0)
+        near = inv.map(QVector4D(ndc_x, ndc_y, -1.0, 1.0))
+        far = inv.map(QVector4D(ndc_x, ndc_y, 1.0, 1.0))
         if abs(near.w()) < 1e-12 or abs(far.w()) < 1e-12:
             return PickResult()
         near_np = np.array(
@@ -895,7 +969,7 @@ class Mesh3DWidget(QOpenGLWidget):
         mvp: QMatrix4x4,
         point: tuple[float, float, float],
     ) -> QPointF | None:
-        clip = mvp * QVector4D(float(point[0]), float(point[1]), float(point[2]), 1.0)
+        clip = mvp.map(QVector4D(float(point[0]), float(point[1]), float(point[2]), 1.0))
         if abs(clip.w()) < 1e-9:
             return None
         ndc_x = clip.x() / clip.w()
@@ -1106,6 +1180,7 @@ class MeshViewportBackend:
         self._mesh_ready = False
         self._urdf_mesh_data = None
         self._urdf_mesh_path = ""
+        self._urdf_part_mesh_cache: dict[tuple, object] = {}
         self._cad_preview_records: list[DisplayRecord] = []
         self._last_saved_viewport_state: dict | None = None
 
@@ -1244,6 +1319,7 @@ class MeshViewportBackend:
             return
         self._urdf_mesh_path = str(path)
         self._urdf_mesh_data = None
+        self._urdf_part_mesh_cache.clear()
         self._mesh_ready = False
         if path.suffix.lower() not in {".urdf", ".xacro", ".xml"} or not path.is_file():
             return
@@ -1337,6 +1413,19 @@ class MeshViewportBackend:
         t_end = t_start + int(part.triangle_count)
         if v_end <= v_start or t_end <= t_start:
             return None
+        cache_key = (
+            id(mesh_data),
+            part.id,
+            v_start,
+            v_end,
+            t_start,
+            t_end,
+            part.color,
+            part.opacity,
+        )
+        cached = self._urdf_part_mesh_cache.get(cache_key)
+        if cached is not None:
+            return cached
 
         vertices = mesh_data.vertices[v_start:v_end].copy()
         indices = mesh_data.indices[t_start:t_end].copy() - v_start
@@ -1357,7 +1446,7 @@ class MeshViewportBackend:
             bounds_min=part.bounds_min,
             bounds_max=part.bounds_max,
         )
-        return MeshData(
+        result = MeshData(
             vertices=vertices,
             indices=indices.astype(np.uint32),
             normals=normals,
@@ -1367,6 +1456,8 @@ class MeshViewportBackend:
             bounds_max=part.bounds_max,
             source_format="urdf-part",
         )
+        self._urdf_part_mesh_cache[cache_key] = result
+        return result
 
     def _compute_link_world_transforms(
         self, model: RobotModel, joint_values: list[float],

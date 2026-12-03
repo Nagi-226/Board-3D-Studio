@@ -16,7 +16,7 @@ from ui.shell import WorkspaceShell
 from ui.top_nav import TopNavigationBar
 
 
-VERSION = "v0.7.5-dev"
+VERSION = "v0.7.6-dev"
 
 
 class MainWindow(QMainWindow):

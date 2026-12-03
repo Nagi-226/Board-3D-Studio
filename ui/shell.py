@@ -190,9 +190,10 @@ class RobotViewport(QFrame):
     def _install_backend_widget(self) -> None:
         while self._scene_layout.count():
             item = self._scene_layout.takeAt(0)
-            if item.widget():
-                item.widget().setParent(None)
-                item.widget().deleteLater()
+            w = item.widget()
+            if w is not None:
+                w.setParent(None)
+                w.deleteLater()
         widget = self.backend.build_widget()
         if hasattr(widget, "selection_changed"):
             widget.selection_changed.connect(self.pick_changed.emit)
@@ -364,43 +365,7 @@ class ViewportHudOverlay(QWidget):
         painter.setPen(QPen(QColor("#30405f"), 1))
         painter.drawEllipse(origin_x - 14, origin_y - 14, 28, 28)
 
-    def paintEvent(self, event) -> None:  # noqa: N802
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        rect = self.rect()
-        painter.fillRect(rect, QColor("#0a1020"))
-        painter.fillRect(rect.adjusted(0, 0, 0, -rect.height() // 2), QColor(18, 26, 50))
-        painter.fillRect(rect.adjusted(0, rect.height() // 2, 0, 0), QColor(9, 13, 25))
-
-        cx = rect.width() * 0.52
-        cy = rect.height() * 0.58
-        base = min(rect.width(), rect.height()) * 0.12
-
-        self._draw_workspace_grid(painter, rect)
-
-        painter.setBrush(QColor("#cfd6e6"))
-        painter.setPen(QPen(QColor("#66708b"), 2))
-        painter.drawRoundedRect(int(cx - base * 0.4), int(cy + 15), int(base * 0.8), int(base * 0.55), 10, 10)
-        painter.setBrush(QColor("#20283d"))
-        painter.drawRoundedRect(int(cx - 55), int(cy - 10), 110, 24, 6, 6)
-        painter.setPen(QPen(QColor("#d6def1"), 1))
-        painter.drawText(18, 32, self._overlay.title)
-        painter.drawText(18, 56, self._overlay.subtitle)
-        painter.drawText(18, 80, f"Selected: {self.selected_item}")
-
-        active = self.view_mode != "skeleton"
-        self._draw_status_badge(painter, 18, 100, tr("shell.3d_shell"), active)
-        self._draw_card(painter, 18, 134, 220, 58, tr("shell.joint_count"), f"{len(self.values)} {tr('shell.axis_controls')}")
-        self._draw_card(painter, 18, 202, 220, 58, tr("shell.selection"), self.selected_item)
-        self._draw_card(painter, 18, 270, 220, 58, tr("shell.view_mode"), self.view_mode)
-        self._draw_card(painter, 18, 338, 220, 58, tr("shell.model"), self.model_path)
-        if self.urdf_summary is not None:
-            self._draw_card(
-                painter, 18, 406, 220, 84, tr("shell.urdf_model"),
-                f"{self.urdf_summary.name}: {len(self.urdf_summary.links)} {tr('shell.links_unit')} / {len(self.urdf_summary.joints)} {tr('shell.joints_unit')}",
-            )
-        self._draw_axis_widget(painter, rect)
-        painter.drawText(18, rect.height() - 22, tr("shell.viewport_footer"))
+    
 
 
 class ConsoleCard(QFrame):

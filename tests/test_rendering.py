@@ -195,6 +195,63 @@ class TestMeshViewportBackend:
         assert widget._part_draw_infos[0]["part_id"] == "visible"
         assert widget._part_draw_infos[0]["opacity"] == 0.35
 
+    def test_urdf_part_mesh_is_cached_per_part(self):
+        _require_qapp()
+        from rendering import MeshViewportBackend
+
+        backend = MeshViewportBackend()
+        mesh_data = self._triangle_mesh()
+        part = mesh_data.parts[0]
+
+        first = backend._mesh_data_for_part(mesh_data, part)
+        second = backend._mesh_data_for_part(mesh_data, part)
+
+        assert first is second
+        assert len(backend._urdf_part_mesh_cache) == 1
+
+    def test_widget_reuses_geometry_buffers_when_only_transform_changes(self):
+        _require_qapp()
+        from rendering import DisplayRecord, Mesh3DWidget
+
+        widget = Mesh3DWidget()
+        mesh_data = self._triangle_mesh()
+        first_transform = [
+            1.0, 0.0, 0.0, 0.0,
+            0.0, 1.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0,
+            0.0, 0.0, 0.0, 1.0,
+        ]
+        second_transform = [
+            1.0, 0.0, 0.0, 0.5,
+            0.0, 1.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0,
+            0.0, 0.0, 0.0, 1.0,
+        ]
+
+        widget.set_robot_scene("PerfBot", [], [
+            DisplayRecord(
+                part_id="tri",
+                link_name="tri",
+                mesh_data=mesh_data,
+                world_transform=first_transform,
+            )
+        ])
+        first_flat_vertices = widget._flat_vertices
+        widget._buffers_dirty = False
+
+        widget.set_robot_scene("PerfBot", [], [
+            DisplayRecord(
+                part_id="tri",
+                link_name="tri",
+                mesh_data=mesh_data,
+                world_transform=second_transform,
+            )
+        ])
+
+        assert widget._buffers_dirty is False
+        assert widget._flat_vertices is first_flat_vertices
+        assert widget._part_draw_infos[0]["world_transform"] == second_transform
+
 
 class TestViewportStatePersistence:
     def test_save_and_load_viewport_state(self):
