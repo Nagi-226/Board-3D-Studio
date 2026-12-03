@@ -5,7 +5,7 @@
 <img src="https://img.shields.io/badge/OpenGL-2.1%2FES-5586A4?style=for-the-badge&logo=opengl&logoColor=white" alt="OpenGL 2.1/ES">
 <img src="https://img.shields.io/badge/Platform-Windows%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 11">
 <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License: MIT">
-<img src="https://img.shields.io/badge/Tests-113%20passed-4ADE80?style=for-the-badge" alt="Tests: 113 passed">
+<img src="https://img.shields.io/badge/Tests-124%20passed-4ADE80?style=for-the-badge" alt="Tests: 124 passed">
 <img src="https://img.shields.io/badge/Version-v0.7.6--dev-9B59B6?style=for-the-badge" alt="Version v0.7.6-dev">
 
 <br>
