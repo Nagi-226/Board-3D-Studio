@@ -1,6 +1,6 @@
 # cad package
 
-This package is the CAD runway for Robot URDF Studio.
+This package is the CAD runway for Board 3D Studio.
 
 ## Purpose
 

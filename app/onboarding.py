@@ -46,7 +46,7 @@ class OnboardingDialog(QDialog):
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Robot URDF Studio Setup")
+        self.setWindowTitle("Board 3D Studio Setup")
         self.setModal(False)
         self.setMinimumWidth(420)
 

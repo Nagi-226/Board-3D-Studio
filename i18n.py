@@ -1,4 +1,4 @@
-"""Centralised i18n manager for Robot URDF Studio.
+"""Centralised i18n manager for Board 3D Studio.
 
 Provides en/zh translations and a language-changed signal so all UI surfaces
 can react without restarting the application.
@@ -195,7 +195,7 @@ def _build_dicts() -> None:
         ("robot.no_selection",  "No selection",   "无选择"),
 
         # ── App chrome ──
-        ("app.title",           "Robot URDF Studio",    "Robot URDF Studio"),
+        ("app.title",           "Board 3D Studio",    "Board 3D Studio"),
         ("app.subtitle",        "Industrial workbench for robot models, device control, and packaging-ready Win11 delivery.",
          "机器人模型、设备控制和 Win11 打包交付的工业级工作台。"),
         ("app.ready",           "Ready",                "就绪"),

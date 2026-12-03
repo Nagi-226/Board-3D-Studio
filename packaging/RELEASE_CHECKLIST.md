@@ -1,4 +1,4 @@
-﻿# Robot URDF Studio v0.7.5 Packaging Checklist
+﻿# Board 3D Studio v0.7.5 Packaging Checklist
 
 - [ ] Build onefile: `./build.ps1 -Mode onefile -SkipInstall -SmokeTest`
 - [ ] Build onedir debug package: `./build.ps1 -Mode onedir -SkipInstall -SmokeTest`

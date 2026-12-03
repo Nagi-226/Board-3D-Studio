@@ -163,8 +163,8 @@ robot-urdf-studio/
 ### Install
 
 ```bash
-git clone https://github.com/Nagi-226/Robot-URDF.git
-cd Robot-URDF
+git clone https://github.com/Nagi-226/Board-3D-Studio.git
+cd Board-3D-Studio
 pip install -r requirements.txt
 ```
 
@@ -315,8 +315,8 @@ robot-urdf-studio/
 ### 安装
 
 ```bash
-git clone https://github.com/Nagi-226/Robot-URDF.git
-cd Robot-URDF
+git clone https://github.com/Nagi-226/Board-3D-Studio.git
+cd Board-3D-Studio
 pip install -r requirements.txt
 ```
 
@@ -416,8 +416,8 @@ pytest tests/ -v
 ### インストール
 
 ```bash
-git clone https://github.com/Nagi-226/Robot-URDF.git
-cd Robot-URDF
+git clone https://github.com/Nagi-226/Board-3D-Studio.git
+cd Board-3D-Studio
 pip install -r requirements.txt
 ```
 

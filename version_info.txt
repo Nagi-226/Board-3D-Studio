@@ -15,12 +15,12 @@ VSVersionInfo(
       StringTable(
         '040904B0',
         [
-          StringStruct('CompanyName', 'Robot URDF Studio'),
-          StringStruct('FileDescription', 'Robot URDF Studio engineering workbench'),
+          StringStruct('CompanyName', 'Board 3D Studio'),
+          StringStruct('FileDescription', 'Board 3D Studio engineering workbench'),
           StringStruct('FileVersion', '0.7.6.0'),
           StringStruct('InternalName', 'RobotURDFStudio'),
           StringStruct('OriginalFilename', 'RobotURDFStudio.exe'),
-          StringStruct('ProductName', 'Robot URDF Studio'),
+          StringStruct('ProductName', 'Board 3D Studio'),
           StringStruct('ProductVersion', '0.7.6.0')
         ]
       )

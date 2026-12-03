@@ -1,4 +1,4 @@
-"""Central configuration for Robot URDF Studio geometry and theming defaults."""
+"""Central configuration for Board 3D Studio geometry and theming defaults."""
 
 from __future__ import annotations
 

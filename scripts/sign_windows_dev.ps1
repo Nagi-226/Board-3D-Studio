@@ -1,5 +1,6 @@
 param(
     [string]$ExePath = "dist\RobotURDFStudio.exe",
+    # 证书 Subject / FriendlyName 沿用旧名，避免重建证书。
     [string]$Subject = "CN=Robot URDF Studio Dev",
     [switch]$CreateCertificate,
     [switch]$AllowUntrustedDev

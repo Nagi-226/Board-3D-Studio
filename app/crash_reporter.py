@@ -20,7 +20,7 @@ def write_crash_log(exc_type, exc_value, exc_tb) -> Path | None:
         formatted = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
         path.write_text(
             "\n".join([
-                "Robot URDF Studio crash report",
+                "Board 3D Studio crash report",
                 f"timestamp={_dt.datetime.now().isoformat(timespec='seconds')}",
                 f"python={sys.version}",
                 "",

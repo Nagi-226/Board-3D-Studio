@@ -236,7 +236,7 @@ class TestOnboarding:
 
         dialog = OnboardingDialog()
 
-        assert dialog.windowTitle() == "Robot URDF Studio Setup"
+        assert dialog.windowTitle() == "Board 3D Studio Setup"
         assert dialog.language.count() == 2
         assert dialog.theme.count() >= 3
 

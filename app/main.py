@@ -10,7 +10,7 @@ from app.theme import ThemeManager
 from app.window import MainWindow
 
 
-APP_TITLE = "Robot URDF Studio"
+APP_TITLE = "Board 3D Studio"
 
 
 def _excepthook(exc_type, exc_value, exc_tb):

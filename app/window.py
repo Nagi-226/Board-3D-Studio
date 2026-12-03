@@ -80,7 +80,7 @@ class MainWindow(QMainWindow):
         self.log_view.append(tr("app.stub_action", name))
 
     def _show_version(self) -> None:
-        self.log_view.append(f"Robot URDF Studio - {VERSION}  (Windows 11, PySide6, dark engineering cockpit)")
+        self.log_view.append(f"Board 3D Studio - {VERSION}  (Windows 11, PySide6, dark engineering cockpit)")
 
     def _set_theme(self, theme_key: str) -> None:
         ThemeManager.instance().set_theme(theme_key, QApplication.instance() or self)

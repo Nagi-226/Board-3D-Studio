@@ -1,13 +1,13 @@
 ---
 name: comprehensive-audit
-description: "Robot URDF Studio 项目专用综合排查：架构可行性验收、BUG/冗余/代码耦合全项目总排查、优化修复建议。覆盖模块导入、测试套件、重复代码、死代码、i18n完整性、架构分层、信号连接、Windows路径等 12 个检查维度。"
+description: "Board 3D Studio 项目专用综合排查：架构可行性验收、BUG/冗余/代码耦合全项目总排查、优化修复建议。覆盖模块导入、测试套件、重复代码、死代码、i18n完整性、架构分层、信号连接、Windows路径等 12 个检查维度。"
 category: project
 risk: safe
 source: project
 date_added: "2026-05-02"
 ---
 
-# Robot URDF Studio — 综合排查 Skill
+# Board 3D Studio — 综合排查 Skill
 
 项目专用全维度审计工作流。每次执行时按顺序完成以下检查清单，发现问题立即修复。
 

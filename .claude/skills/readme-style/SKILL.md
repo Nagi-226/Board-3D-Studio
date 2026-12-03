@@ -1,13 +1,13 @@
 ---
 name: readme-style
-description: "Robot URDF Studio 项目专用 README.md 风格规范。基于 text-to-cad、MetaGPT 等主流大型开源项目的排版模式，生成含 Badge 盾牌区、多语言标签切换、ASCII 架构图、特性网格表、文件树架构图、路线图表格的专业 README。Whenever the README.md needs to be created or updated, use this skill."
+description: "Board 3D Studio 项目专用 README.md 风格规范。基于 text-to-cad、MetaGPT 等主流大型开源项目的排版模式，生成含 Badge 盾牌区、多语言标签切换、ASCII 架构图、特性网格表、文件树架构图、路线图表格的专业 README。Whenever the README.md needs to be created or updated, use this skill."
 category: project
 risk: safe
 source: project
 date_added: "2026-05-02"
 ---
 
-# README Style — Robot URDF Studio
+# README Style — Board 3D Studio
 
 Professional README design standard for this project, modelled after major open-source projects (text-to-cad, MetaGPT, tRPC, etc.).
 
